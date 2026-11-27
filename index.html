@@ -559,12 +559,10 @@
             <span class="countdown-timer" id="countdown-timer">00T 00H 00M 00S</span>
         </div>
 
+        <!--hier nächstes Datum eintragen-->
         <div class="next-event">
-            <h3>Nächster Frittwoch: <span>25. November</span></h3>
+            <h3>Nächster Frittwoch: <span id="next-event-date">HIER NÄCHSTES FRITTWOCHDATUM</span></h3>
             <p>Wir bauen die Fritteusen auf. Kommt vorbei und bringt Vorrat mit. Solange der Hunger reicht.
-            </p>
-            <p>Außerdem gibt es die Möglichkeit, unsere legendären Shirts in S, M und L anzuprobieren und euch als einer
-                der ersten eins zu sichern!
             </p>
 
             <div class="fritten-orakel">
@@ -665,15 +663,17 @@
     </script>
 
     <script>
-        // === HIER EUREN ZEITPUNKT, DAUER & LIVE-TEXT FESTLEGEN ===
-        // Format: "JJJJ-MM-TTTHH:MM:SS" (leer lassen "", wenn nichts ansteht)
-        const ZIEL_ZEITPUNKT = "2026-11-25T16:30:00";
+        // === HIER EUREN ZEITPUNKT, DAUER & TEXTE FESTLEGEN ===
+        // Format: "JJJJ-MM-TTTHH:MM:SS" (leer lassen "", wenn nichts ansteht)(an das "T" denken, sonst funktioniert der Countdown nicht!)
+        const ZIEL_ZEITPUNKT = "";
         const LIVE_DAUER_STUNDEN = 2;
         const TEXT_LIVE = "ES IST FRITTWOCH! - DIE FRITTEUSEN LAUFEN!";
-        // ==========================================================
+        const TEXT_COMING_SOON = "coming soon";
+        // ======================================================
 
         const container = document.getElementById("frittwoch-countdown");
         const timerEl = document.getElementById("countdown-timer");
+        const nextDateEl = document.getElementById("next-event-date");
 
         if (ZIEL_ZEITPUNKT.trim() !== "") {
             const targetTime = new Date(ZIEL_ZEITPUNKT).getTime();
@@ -705,13 +705,17 @@
                     return;
                 }
 
-                // 3. Nach Ablauf der 2 Stunden (oder ungültigem Datum): Komplett ausblenden
+                // 3. Nach Ablauf der 2 Stunden (oder ungültigem Datum): Ausblenden & Datum ersetzen
                 container.style.display = "none";
+                if (nextDateEl) nextDateEl.textContent = TEXT_COMING_SOON;
                 if (timerInterval) clearInterval(timerInterval);
             }
 
             updateCountdown();
             timerInterval = setInterval(updateCountdown, 1000);
+        } else {
+            // Falls ZIEL_ZEITPUNKT bewusst leer gelassen wird
+            if (nextDateEl) nextDateEl.textContent = TEXT_COMING_SOON;
         }
     </script>
 
