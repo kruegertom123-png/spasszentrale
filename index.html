@@ -303,6 +303,18 @@
             color: var(--red);
         }
 
+        .next-event a {
+            color: var(--red);
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            transition: color 0.2s ease;
+        }
+
+        .next-event a:hover {
+            color: var(--black);
+        }
+
         /* --- SPEISEKARTE (ausgesetzt)--- */
         .menu-container {
             width: 100%;
@@ -561,9 +573,11 @@
 
         <!--hier nächstes Datum eintragen-->
         <div class="next-event">
-            <h3>Nächster Frittwoch: <span id="next-event-date">HIER NÄCHSTES FRITTWOCHDATUM</span></h3>
-            <p>Wir bauen die Fritteusen auf. Kommt vorbei und bringt Vorrat mit. Solange der Hunger reicht.
-            </p>
+            <h3>Nächster Frittwoch: <span id="next-event-date">HIER</span></h3>
+            <div id="next-event-text">
+                <p>Wir bauen die Fritteusen auf. Kommt vorbei und bringt Vorrat mit. Solange der Hunger reicht.
+                </p>
+            </div>
 
             <div class="fritten-orakel">
                 <span class="orakel-label">WAS ESSE ICH HEUTE?</span>
@@ -662,18 +676,30 @@
         });
     </script>
 
-    <script>
+   <script>
         // === HIER EUREN ZEITPUNKT, DAUER & TEXTE FESTLEGEN ===
-        // Format: "JJJJ-MM-TTTHH:MM:SS" (leer lassen "", wenn nichts ansteht)(an das "T" denken, sonst funktioniert der Countdown nicht!)
-        const ZIEL_ZEITPUNKT = "";
+        // Format: "JJJJ-MM-TTTHH:MM:SS" (leer lassen "", wenn nichts ansteht)(an das"T" denken, sonst funktioniert der Countdown nicht!)
+        const ZIEL_ZEITPUNKT = "2026-11-25T16:30:00";
         const LIVE_DAUER_STUNDEN = 2;
         const TEXT_LIVE = "ES IST FRITTWOCH! - DIE FRITTEUSEN LAUFEN!";
         const TEXT_COMING_SOON = "coming soon";
+        const HTML_INFO_COMING_SOON = `
+            <p>Der letzte Frittwoch ist gelaufen – die Fritteusen kühlen ab.</p>
+            <p>Damit ihr beim nächsten mal nicht wie die letzten Außenseiter dabei steht, schaut in unserem <a href="shop.html">Merch-Shop</a> 
+            vorbei und gönnt euch ein legendäres FRITTWOCH-Shirt!<br>Alle Bestellungen vor dem 7. Dezember kommen noch vor Weihnachten an!</p>
+        `;
         // ======================================================
 
         const container = document.getElementById("frittwoch-countdown");
         const timerEl = document.getElementById("countdown-timer");
         const nextDateEl = document.getElementById("next-event-date");
+        const nextTextEl = document.getElementById("next-event-text");
+
+        function setComingSoonState() {
+            container.style.display = "none";
+            if (nextDateEl) nextDateEl.textContent = TEXT_COMING_SOON;
+            if (nextTextEl) nextTextEl.innerHTML = HTML_INFO_COMING_SOON;
+        }
 
         if (ZIEL_ZEITPUNKT.trim() !== "") {
             const targetTime = new Date(ZIEL_ZEITPUNKT).getTime();
@@ -705,9 +731,8 @@
                     return;
                 }
 
-                // 3. Nach Ablauf der 2 Stunden (oder ungültigem Datum): Ausblenden & Datum ersetzen
-                container.style.display = "none";
-                if (nextDateEl) nextDateEl.textContent = TEXT_COMING_SOON;
+                // 3. Nach Ablauf der 2 Stunden (oder ungültigem Datum): Alles auf Coming Soon setzen
+                setComingSoonState();
                 if (timerInterval) clearInterval(timerInterval);
             }
 
@@ -715,7 +740,7 @@
             timerInterval = setInterval(updateCountdown, 1000);
         } else {
             // Falls ZIEL_ZEITPUNKT bewusst leer gelassen wird
-            if (nextDateEl) nextDateEl.textContent = TEXT_COMING_SOON;
+            setComingSoonState();
         }
     </script>
 
