@@ -384,6 +384,16 @@
             border-color: var(--red, #e30613);
         }
 
+        .orakel-slot.is-secret {
+            color: var(--red);
+            border-color: var(--red);
+        }
+
+        .orakel-slot.is-secret:hover {
+            background-color: var(--red);
+            color: var(--white);
+        }
+
         .orakel-mit {
             font-size: 0.8rem;
             font-weight: 700;
@@ -576,7 +586,9 @@
             <h3>Nächster Frittwoch: <span id="next-event-date">9. Dezember - 16 Uhr</span></h3>
             <div id="next-event-text">
                 <p>Wir bauen die Fritteusen auf. Kommt vorbei und bringt Vorrat mit. Solange der Hunger reicht.
-                <br>Sichert euch außerdem noch bis zum 7. Dezember ein legendäres <a href="shop.html">Frittwoch-Shirt</a>, damit ihr es noch vor Weihnachten in den Händen halten könnt!
+                    <br>Sichert euch außerdem noch bis zum 7. Dezember ein legendäres <a
+                        href="shop.html">Frittwoch-Shirt</a>, damit ihr es noch vor Weihnachten in den Händen halten
+                    könnt!
                 </p>
             </div>
 
@@ -677,7 +689,7 @@
         });
     </script>
 
-   <script>
+    <script>
         // === HIER EUREN ZEITPUNKT, DAUER & TEXTE FESTLEGEN ===
         // Format: "JJJJ-MM-TTTHH:MM:SS" (leer lassen "", wenn nichts ansteht)(an das"T" denken, sonst funktioniert der Countdown nicht!)
         const ZIEL_ZEITPUNKT = "2026-12-09T16:00:00";
@@ -768,11 +780,18 @@
             "COCKTAILSAUCE",
             "AIGREDOUX"
         ];
-        // ============================================
+
+        // === EASTER EGG: GEHEIME KOMBI FÜR DIE ARCADE ===
+        const SECRET_GERICHT = "ARCADE";
+        const SECRET_SAUCE = "GAMES";
+        const SECRET_CHANCE = 0.08; // 0.08 = 8 % Wahrscheinlichkeit bei Klick auf "NEU"
+        const ARCADE_URL = "arcade.html";
+        // ================================================
 
         const dishEl = document.getElementById("orakel-dish");
         const sauceEl = document.getElementById("orakel-sauce");
         const rollBtn = document.getElementById("orakel-roll");
+        let isSecretActive = false;
 
         function pickRandom(list, currentText) {
             if (list.length <= 1) return list[0];
@@ -783,23 +802,52 @@
             return next;
         }
 
+        function setSecretState(active) {
+            isSecretActive = active;
+            dishEl.classList.toggle("is-secret", active);
+            sauceEl.classList.toggle("is-secret", active);
+
+            if (active) {
+                dishEl.textContent = SECRET_GERICHT;
+                sauceEl.textContent = SECRET_SAUCE;
+                dishEl.title = "Klicke zum spielen!";
+                sauceEl.title = "Klicke zum spielen!";
+            } else {
+                dishEl.title = "Klicken für ein anderes Gericht";
+                sauceEl.title = "Klicken für eine andere Sauce";
+            }
+        }
+
         function rollDish() {
+            if (isSecretActive) {
+                window.location.href = ARCADE_URL;
+                return;
+            }
             dishEl.textContent = pickRandom(GERICHTE, dishEl.textContent);
         }
 
         function rollSauce() {
+            if (isSecretActive) {
+                window.location.href = ARCADE_URL;
+                return;
+            }
             sauceEl.textContent = pickRandom(SAUCEN, sauceEl.textContent);
         }
 
-        function rollAll() {
-            rollDish();
-            rollSauce();
+        function rollAll(allowSecret = true) {
+            if (allowSecret && Math.random() < SECRET_CHANCE) {
+                setSecretState(true);
+                return;
+            }
+            setSecretState(false);
+            dishEl.textContent = pickRandom(GERICHTE, dishEl.textContent);
+            sauceEl.textContent = pickRandom(SAUCEN, sauceEl.textContent);
         }
 
-        // Beim Laden der Seite direkt eine zufällige Kombi anzeigen
-        rollAll();
+        // Beim Laden der Seite immer eine normale Kombi anzeigen
+        rollAll(false);
 
-        rollBtn.addEventListener("click", rollAll);
+        rollBtn.addEventListener("click", () => rollAll(true));
         dishEl.addEventListener("click", rollDish);
         sauceEl.addEventListener("click", rollSauce);
     </script>
