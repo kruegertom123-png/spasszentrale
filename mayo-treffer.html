@@ -985,19 +985,6 @@
                 ctx.fillStyle = "#bbbbbb";
                 ctx.fillRect(px - size / 2, py - size / 2, size, size);
             }
-
-            // Zuglinie beim Ziehen anzeigen
-            if (drag.active) {
-                ctx.save();
-                ctx.strokeStyle = "#cc1414";
-                ctx.lineWidth = 2;
-                ctx.setLineDash([4, 4]);
-                ctx.beginPath();
-                ctx.moveTo(drag.startX, drag.startY);
-                ctx.lineTo(drag.currX, drag.currY);
-                ctx.stroke();
-                ctx.restore();
-            }
         }
 
         function drawTargetFry() {
