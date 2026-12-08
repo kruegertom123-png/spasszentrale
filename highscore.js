@@ -1,18 +1,18 @@
 // =========================================================
 // KONFIGURATION: Hier deine Supabase-Daten eintragen
 // =========================================================
-const SUPABASE_URL = 'https://lgcpmpvyddtfiebsbgkh.supabase.co/rest/v1/';
+const SUPABASE_URL = 'https://lgcpmpvyddtfiebsbgkh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_iFjFmv19n6DiDJ7hQNqlkg_ihmJJ552';
 
 const FrittenHighscore = (() => {
-  let currentGame = '';
-  let topScore = 0;
-  let topPlayer = '---';
+    let currentGame = '';
+    let topScore = 0;
+    let topPlayer = '---';
 
-  // 1. CSS im Swiss Design automatisch einfügen
-  function injectStyles() {
-    const style = document.createElement('style');
-    style.textContent = `
+    // 1. CSS im Swiss Design automatisch einfügen
+    function injectStyles() {
+        const style = document.createElement('style');
+        style.textContent = `
       .hs-badge {
         display: inline-block;
         font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -123,15 +123,15 @@ const FrittenHighscore = (() => {
         cursor: pointer;
       }
     `;
-    document.head.appendChild(style);
-  }
+        document.head.appendChild(style);
+    }
 
-  // 2. HTML für das Popup-Fenster erzeugen
-  function injectModal() {
-    const overlay = document.createElement('div');
-    overlay.className = 'hs-overlay';
-    overlay.id = 'hs-overlay';
-    overlay.innerHTML = `
+    // 2. HTML für das Popup-Fenster erzeugen
+    function injectModal() {
+        const overlay = document.createElement('div');
+        overlay.className = 'hs-overlay';
+        overlay.id = 'hs-overlay';
+        overlay.innerHTML = `
       <div class="hs-modal">
         <div class="hs-modal-tag">Neuer Rekord</div>
         <h3 id="hs-new-score">0 PUNKTE</h3>
@@ -145,119 +145,117 @@ const FrittenHighscore = (() => {
         </form>
       </div>
     `;
-    document.body.appendChild(overlay);
+        document.body.appendChild(overlay);
 
-    document.getElementById('hs-skip-btn').addEventListener('click', () => {
-      overlay.classList.remove('active');
-    });
+        document.getElementById('hs-skip-btn').addEventListener('click', () => {
+            overlay.classList.remove('active');
+        });
 
-    document.getElementById('hs-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const input = document.getElementById('hs-name-input');
-      const btn = document.getElementById('hs-submit-btn');
-      const rawName = input.value.trim().toUpperCase() || 'ANONYM';
-      const pendingScore = Number(overlay.dataset.score || 0);
+        document.getElementById('hs-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('hs-name-input');
+            const btn = document.getElementById('hs-submit-btn');
+            const rawName = input.value.trim().toUpperCase() || 'ANONYM';
+            const pendingScore = Number(overlay.dataset.score || 0);
 
-      btn.disabled = true;
-      btn.textContent = '...';
+            btn.disabled = true;
+            btn.textContent = '...';
 
-      await saveHighscore(rawName, pendingScore);
+            await saveHighscore(rawName, pendingScore);
 
-      btn.disabled = false;
-      btn.textContent = 'Speichern';
-      overlay.classList.remove('active');
-    });
-  }
+            btn.disabled = false;
+            btn.textContent = 'Speichern';
+            overlay.classList.remove('active');
+        });
+    }
 
-  // 3. Aktuellen Rekord von Supabase abrufen
-  async function fetchTopScore() {
-    try {
-      const url = `${SUPABASE_URL}/rest/v1/highscores?spiel=eq.${encodeURIComponent(currentGame)}&select=name,punkte&order=punkte.desc&limit=1`;
-      const res = await fetch(url, {
-        headers: {
-          'apikey': SUPABASE_KEY,
-          'Authorization': `Bearer ${SUPABASE_KEY}`
+    // 3. Aktuellen Rekord von Supabase abrufen
+    async function fetchTopScore() {
+        try {
+            const url = `${SUPABASE_URL}/rest/v1/highscores?spiel=eq.${encodeURIComponent(currentGame)}&select=name,punkte&order=punkte.desc&limit=1`;
+            const res = await fetch(url, {
+                headers: {
+                    'apikey': SUPABASE_KEY
+                }
+            });
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) {
+                topScore = data[0].punkte;
+                topPlayer = data[0].name;
+            }
+            updateDisplay();
+        } catch (err) {
+            console.warn('Highscore konnte nicht geladen werden:', err);
         }
-      });
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
-        topScore = data[0].punkte;
-        topPlayer = data[0].name;
-      }
-      updateDisplay();
-    } catch (err) {
-      console.warn('Highscore konnte nicht geladen werden:', err);
     }
-  }
 
-  // 4. Neuen Highscore in Supabase speichern
-  async function saveHighscore(name, punkte) {
-    try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/highscores`, {
-        method: 'POST',
-        headers: {
-          'apikey': SUPABASE_KEY,
-          'Authorization': `Bearer ${SUPABASE_KEY}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=minimal'
+    // 4. Neuen Highscore in Supabase speichern
+    async function saveHighscore(name, punkte) {
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/highscores`, {
+                method: 'POST',
+                headers: {
+                    'apikey': SUPABASE_KEY,
+                    'Content-Type': 'application/json',
+                    'Prefer': 'return=minimal'
+                },
+                body: JSON.stringify({
+                    spiel: currentGame,
+                    name: name,
+                    punkte: punkte
+                })
+            });
+
+            if (res.ok) {
+                topScore = punkte;
+                topPlayer = name;
+                updateDisplay();
+            }
+        } catch (err) {
+            console.warn('Highscore konnte nicht gespeichert werden:', err);
+        }
+    }
+
+    // 5. Dezente Anzeige auf der Seite aktualisieren
+    function updateDisplay() {
+        const el = document.getElementById('highscore-display');
+        if (!el) return;
+        if (topScore > 0) {
+            el.innerHTML = `REKORD: <span>${topScore}</span> (${escapeHtml(topPlayer)})`;
+        } else {
+            el.innerHTML = `REKORD: <span>0</span> (NOCH OFFEN)`;
+        }
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, (m) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+    }
+
+    // Öffentliche Funktionen für deine Spiele
+    return {
+        init(gameSlug) {
+            currentGame = gameSlug;
+            injectStyles();
+            injectModal();
+            fetchTopScore();
         },
-        body: JSON.stringify({
-          spiel: currentGame,
-          name: name,
-          punkte: punkte
-        })
-      });
+        checkScore(score) {
+            // Nur wenn der globale Rekord wirklich geknackt wurde (score > topScore)
+            if (score > 0 && score > topScore) {
+                const overlay = document.getElementById('hs-overlay');
+                const input = document.getElementById('hs-name-input');
+                document.getElementById('hs-new-score').textContent = `${score} PUNKTE`;
+                overlay.dataset.score = score;
+                input.value = localStorage.getItem('sz_player_name') || '';
+                overlay.classList.add('active');
+                setTimeout(() => input.focus(), 50);
 
-      if (res.ok) {
-        topScore = punkte;
-        topPlayer = name;
-        updateDisplay();
-      }
-    } catch (err) {
-      console.warn('Highscore konnte nicht gespeichert werden:', err);
-    }
-  }
-
-  // 5. Dezente Anzeige auf der Seite aktualisieren
-  function updateDisplay() {
-    const el = document.getElementById('highscore-display');
-    if (!el) return;
-    if (topScore > 0) {
-      el.innerHTML = `REKORD: <span>${topScore}</span> (${escapeHtml(topPlayer)})`;
-    } else {
-      el.innerHTML = `REKORD: <span>0</span> (NOCH OFFEN)`;
-    }
-  }
-
-  function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, (m) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[m]));
-  }
-
-  // Öffentliche Funktionen für deine Spiele
-  return {
-    init(gameSlug) {
-      currentGame = gameSlug;
-      injectStyles();
-      injectModal();
-      fetchTopScore();
-    },
-    checkScore(score) {
-      // Nur wenn der globale Rekord wirklich geknackt wurde (score > topScore)
-      if (score > 0 && score > topScore) {
-        const overlay = document.getElementById('hs-overlay');
-        const input = document.getElementById('hs-name-input');
-        document.getElementById('hs-new-score').textContent = `${score} PUNKTE`;
-        overlay.dataset.score = score;
-        input.value = localStorage.getItem('sz_player_name') || '';
-        overlay.classList.add('active');
-        setTimeout(() => input.focus(), 50);
-
-        input.addEventListener('input', () => {
-          localStorage.setItem('sz_player_name', input.value.toUpperCase());
-        }, { once: true });
-      }
-    }
-  };
+                input.addEventListener('input', () => {
+                    localStorage.setItem('sz_player_name', input.value.toUpperCase());
+                }, { once: true });
+            }
+        }
+    };
 })();
