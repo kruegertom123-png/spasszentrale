@@ -17,7 +17,7 @@
                     const sameHost = refUrl.hostname === window.location.hostname || window.location.protocol === 'file:';
                     const isIndex = refUrl.pathname === '/' || refUrl.pathname.endsWith('/index.html');
                     fromStartpage = sameHost && isIndex;
-                } catch (e) {}
+                } catch (e) { }
             }
 
             if (unlocked || fromStartpage) {
@@ -439,6 +439,8 @@
                 </div>
             </div>
 
+            <div id="highscore-display" class="hs-badge">REKORD: <span>...</span></div>
+
             <div class="canvas-container" id="canvas-container">
                 <canvas id="game-canvas" width="400" height="520"></canvas>
 
@@ -671,6 +673,8 @@
                 : `Dein Rekord liegt bei ${highScore} Punkten.`;
             startBtn.textContent = "Nochmal";
             overlay.classList.remove("hidden");
+
+            FrittenHighscore.checkScore(score);
         }
 
         function flap() {
@@ -701,6 +705,8 @@
         });
 
         window.addEventListener("keydown", (e) => {
+            if (document.getElementById("hs-overlay")?.classList.contains("active")) return;
+
             if (e.code === "Space" || e.code === "ArrowUp") {
                 e.preventDefault();
                 flap();
@@ -908,6 +914,13 @@
 
         resetGame();
         requestAnimationFrame(loop);
+    </script>
+
+    <script src="highscore.js"></script>
+    <script>
+        // Für jedes Spiel den passenden Namen übergeben:
+        // 'flappy-fritte', 'fritten-catcher', 'fritten-turm' oder 'mayo-treffer'
+        FrittenHighscore.init('flappy-fritte');
     </script>
 
 </body>
