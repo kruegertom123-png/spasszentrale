@@ -444,6 +444,8 @@
                 </div>
             </div>
 
+            <div id="highscore-display" class="hs-badge">REKORD: <span>...</span></div>
+
             <div class="canvas-container" id="canvas-container">
                 <canvas id="game-canvas" width="400" height="520"></canvas>
 
@@ -714,6 +716,7 @@
                 : `Dein Rekord liegt bei ${highScore} Stufen.`;
             startBtn.textContent = "Nochmal";
             overlay.classList.remove("hidden");
+            FrittenHighscore.checkScore(score);
         }
 
         function dropBlock() {
@@ -832,6 +835,8 @@
         });
 
         window.addEventListener("keydown", (e) => {
+            if (document.getElementById("hs-overlay")?.classList.contains("active")) return;
+
             if (e.code === "Space" || e.code === "ArrowDown" || e.code === "Enter") {
                 e.preventDefault();
                 dropBlock();
@@ -1040,6 +1045,11 @@
 
         resetGame();
         requestAnimationFrame(loop);
+    </script>
+
+    <script src="highscore.js"></script>
+    <script>
+        FrittenHighscore.init('fritten-turm');
     </script>
 
 </body>
