@@ -506,7 +506,7 @@
         const soundToggleBtn = document.getElementById("sound-toggle");
 
         // --- BALANCING & WAHRSCHEINLICHKEITEN (hier einfach anpassen) ---
-        const KETCHUP_CHANCE = 0.03;      // 0.03 = 3 % Wahrscheinlichkeit für Ketchup-Packs
+        const KETCHUP_CHANCE = 0.04;      // 0.04 = 4 % Wahrscheinlichkeit für Ketchup-Packs
         const BURNT_BASE_CHANCE = 0.10;   // 0.10 = 10 % Start-Wahrscheinlichkeit für verbrannte Fritten
         const BOOST_DURATION = 5.0;       // Dauer des 2x-Ketchup-Boosts in Sekunden
 
@@ -704,7 +704,7 @@
 
         // --- ITEMS ERZEUGEN ---
         function spawnItem() {
-            const difficulty = Math.min(1, score / 65);
+            const difficulty = Math.min(1, score / 200);
             const roll = Math.random();
 
             let type = "FRY"; // Standard: Goldene Fritte
@@ -716,7 +716,7 @@
 
             const margin = 34;
             const x = margin + Math.random() * (W - margin * 2);
-            const baseSpeed = 195 + difficulty * 175 + Math.random() * 45;
+            const baseSpeed = 195 + difficulty * 350 + Math.random() * 45;
 
             items.push({
                 type: type,
@@ -1088,8 +1088,8 @@
             spawnTimer -= dt;
             if (spawnTimer <= 0) {
                 spawnItem();
-                const difficulty = Math.min(1, score / 65);
-                spawnTimer = Math.max(0.36, 0.85 - difficulty * 0.42) + Math.random() * 0.22;
+                const difficulty = Math.min(1, score / 200);
+                spawnTimer = Math.max(0.26, 0.85 - difficulty * 0.42) + Math.random() * 0.22;
             }
 
             // Items bewegen & Kollisionen prüfen
