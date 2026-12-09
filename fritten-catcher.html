@@ -1089,7 +1089,7 @@
             if (spawnTimer <= 0) {
                 spawnItem();
                 const difficulty = Math.min(1, score / 350);
-                spawnTimer = Math.max(0.20, 0.85 - difficulty * 0.42) + Math.random() * 0.22;
+                spawnTimer = Math.max(0.15, 0.85 - difficulty * 0.42) + Math.random() * 0.22;
             }
 
             // Items bewegen & Kollisionen prüfen
